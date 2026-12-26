@@ -155,7 +155,7 @@
           <div class="icon">✶</div>
           <h2>Halma</h2>
           <p>Bringe deine Figuren als Erster ins Zielhaus – mit Zügen und Sprungketten.</p>
-          <div class="meta">2–4 Spieler · Sternhalma</div>
+          <div class="meta">2–3 Spieler · Sternhalma · 15 Steine</div>
         </button>
       </div>
     </div>
@@ -172,7 +172,6 @@
           <select id="halmaPlayers">
             <option value="2">2</option>
             <option value="3">3</option>
-            <option value="4">4</option>
           </select>
         </div>
         <div id="seatOptions" class="row hidden">
@@ -1067,6 +1066,7 @@
   }
   // -------------------- HALMA --------------------
   function createHalma(playerCount) {
+    playerCount = Math.max(2, Math.min(3, parseInt(playerCount,10)||2));
     // Build board cells
     const rows = [
       [12],
@@ -1097,12 +1097,12 @@
 
     function cornerCells(name){
       const map = {
-        T:  [[0,12],[1,11],[1,13],[2,10],[2,12],[2,14],[3,9],[3,11],[3,13],[3,15]],
-        B:  [[16,12],[15,11],[15,13],[14,10],[14,12],[14,14],[13,9],[13,11],[13,13],[13,15]],
-        TL: [[4,0],[4,2],[4,4],[4,6],[5,1],[5,3],[5,5],[6,2],[6,4],[7,3]],
-        TR: [[4,18],[4,20],[4,22],[4,24],[5,19],[5,21],[5,23],[6,20],[6,22],[7,21]],
-        BL: [[12,0],[12,2],[12,4],[12,6],[11,1],[11,3],[11,5],[10,2],[10,4],[9,3]],
-        BR: [[12,18],[12,20],[12,22],[12,24],[11,19],[11,21],[11,23],[10,20],[10,22],[9,21]]
+        T:  [[0,12],[1,11],[1,13],[2,10],[2,12],[2,14],[3,9],[3,11],[3,13],[3,15],[4,8],[4,10],[4,12],[4,14],[4,16]],
+        B:  [[16,12],[15,11],[15,13],[14,10],[14,12],[14,14],[13,9],[13,11],[13,13],[13,15],[12,8],[12,10],[12,12],[12,14],[12,16]],
+        TL: [[4,0],[4,2],[4,4],[4,6],[4,8],[5,1],[5,3],[5,5],[5,7],[6,2],[6,4],[6,6],[7,3],[7,5],[8,4]],
+        TR: [[4,16],[4,18],[4,20],[4,22],[4,24],[5,17],[5,19],[5,21],[5,23],[6,18],[6,20],[6,22],[7,19],[7,21],[8,20]],
+        BL: [[12,0],[12,2],[12,4],[12,6],[12,8],[11,1],[11,3],[11,5],[11,7],[10,2],[10,4],[10,6],[9,3],[9,5],[8,4]],
+        BR: [[12,16],[12,18],[12,20],[12,22],[12,24],[11,17],[11,19],[11,21],[11,23],[10,18],[10,20],[10,22],[9,19],[9,21],[8,20]]
       };
       return map[name].map(([r,c])=>key(r,c));
     }
@@ -1118,8 +1118,7 @@
 
     let playerDefs;
     if (playerCount === 2) playerDefs = ['T','B'];
-    else if (playerCount === 3) playerDefs = ['T','BR','BL'];
-    else playerDefs = ['TR','BR','BL','TL'];
+    else playerDefs = ['T','BR','BL']; // 3 players
 
     const opposite = {T:'B', B:'T', TL:'BR', BR:'TL', TR:'BL', BL:'TR'};
     const players = playerDefs.map(id => ({
@@ -1608,7 +1607,7 @@
 
     return {
       title: 'Halma',
-      meta: `${playerCount} Spieler · Sternhalma`,
+      meta: `${playerCount} Spieler · Sternhalma · 15 Steine`,
       caption: 'Tipp: Figur antippen, dann Ziel antippen. Nach einem Sprung kannst du weiterspringen oder „Zug beenden“ wählen.',
       render,
       endTurn: endTurnHalma,
