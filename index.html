@@ -459,20 +459,46 @@
       const p = board[r][c];
       if (!p) return [];
       const res = [];
-      // captures
+      if (p.king) {
+        // flying king: capture by jumping over exactly one enemy, land on any empty square behind it
+        for (const [dr,dc] of captureDirs()) {
+          let rr=r+dr, cc=c+dc, enemy=null;
+          while (inb(rr,cc)) {
+            const cur = board[rr][cc];
+            if (!cur) {
+              if (enemy) res.push({r:rr,c:cc,capture:{r:enemy.r,c:enemy.c}});
+              rr+=dr; cc+=dc; continue;
+            }
+            if (cur.color === p.color) break;
+            if (enemy) break; // second piece blocks
+            enemy = {r:rr,c:cc};
+            rr+=dr; cc+=dc;
+          }
+        }
+        if (onlyCaptures) return res;
+        if (res.length>0) return res; // mandatory capture
+        for (const [dr,dc] of captureDirs()) {
+          let rr=r+dr, cc=c+dc;
+          while (inb(rr,cc) && board[rr][cc]==null) {
+            res.push({r:rr,c:cc,capture:null});
+            rr+=dr; cc+=dc;
+          }
+        }
+        return res;
+      }
+      // normal piece
+      // captures (backwards capture allowed)
       for (const [dr,dc] of captureDirs()){
-        // kings in simple mode move 1 step; normal too. capture over adjacent enemy to landing.
         const mr=r+dr, mc=c+dc, lr=r+2*dr, lc=c+2*dc;
         if (inb(lr,lc) && board[lr][lc]==null && inb(mr,mc)) {
           const mid = board[mr][mc];
           if (mid && mid.color===opponent(p.color)) {
-            // normal pieces can capture backwards? In German dame usually yes capture backwards allowed.
             res.push({r:lr,c:lc,capture:{r:mr,c:mc}});
           }
         }
       }
       if (onlyCaptures) return res;
-      if (res.length>0) return res; // will be filtered by mandatory capture at top level
+      if (res.length>0) return res; // mandatory capture
       for (const [dr,dc] of dirs(p)){
         const nr=r+dr, nc=c+dc;
         if (inb(nr,nc) && board[nr][nc]==null) res.push({r:nr,c:nc,capture:null});
@@ -547,11 +573,12 @@
       board[mv.r][mv.c] = p;
       if (mv.capture) board[mv.capture.r][mv.capture.c] = null;
       // promotion
+      let justPromoted = false;
       if (!p.king) {
-        if (p.color==='W' && mv.r===0) p.king = true;
-        if (p.color==='B' && mv.r===7) p.king = true;
+        if (p.color==='W' && mv.r===0) { p.king = true; justPromoted = true; }
+        if (p.color==='B' && mv.r===7) { p.king = true; justPromoted = true; }
       }
-      if (mv.capture) {
+      if (mv.capture && !justPromoted) {
         const more = movesFor(mv.r,mv.c,true);
         if (more.length>0) {
           mustContinue = {r:mv.r,c:mv.c};

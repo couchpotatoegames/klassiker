@@ -1,7 +1,7 @@
 {
   "id": "klassiker",
   "name": "Klassiker",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "type": "web-static",
   "entry": "index.html",
   "description": "Klassische Brettspiele: Dame, Mühle und Halma. Lokal, vs Computer oder per Spieltisch-Sync.",
